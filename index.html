@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGNAL - テクノロジー & カルチャーマガジン</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap');
+    
+    body { font-family: 'Noto Sans JP', sans-serif; }
+    .font-serif { font-family: 'Playfair Display', serif; }
+    
+    /* Reading progress bar */
+    .progress-bar {
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    
+    /* Article card hover */
+    .article-card:hover .article-image {
+      transform: scale(1.05);
+    }
+    
+    .article-card:hover .article-title {
+      color: #2563eb;
+    }
+    
+    /* Category pill hover */
+    .category-pill:hover {
+      background-color: #1e40af;
+      color: white;
+    }
+    
+    /* Skeleton loading */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-white text-gray-900">
+
+  <!-- Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1 bg-gray-100 z-50">
+    <div id="progressBar" class="progress-bar h-full bg-blue-600"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sticky top-0 bg-white/95 backdrop-blur-md border-b border-gray-100 z-40">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#" class="text-2xl font-bold tracking-tight">
+          SIGNAL<span class="text-blue-600">.</span>
+        </a>
+        
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium">テクノロジー</a>
+          <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium">ビジネス</a>
+          <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium">カルチャー</a>
+          <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium">ライフスタイル</a>
+          <a href="#" class="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium">オピニオン</a>
+        </div>
+        
+        <!-- Actions -->
+        <div class="flex items-center gap-4">
+          <button class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </button>
+          <button id="darkModeToggle" class="p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+          <button class="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full text-sm font-medium transition-colors">
+            購読する
+          </button>
+          <button id="menuBtn" class="md:hidden p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="fixed inset-0 bg-white z-50 hidden">
+    <div class="p-6">
+      <div class="flex justify-between items-center mb-12">
+        <span class="text-2xl font-bold">SIGNAL<span class="text-blue-600">.</span></span>
+        <button id="closeMenu" class="p-2 hover:bg-gray-100 rounded-full">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="flex flex-col gap-6 text-xl">
+        <a href="#" class="text-gray-900 hover:text-blue-600 transition-colors">テクノロジー</a>
+        <a href="#" class="text-gray-900 hover:text-blue-600 transition-colors">ビジネス</a>
+        <a href="#" class="text-gray-900 hover:text-blue-600 transition-colors">カルチャー</a>
+        <a href="#" class="text-gray-900 hover:text-blue-600 transition-colors">ライフスタイル</a>
+        <a href="#" class="text-gray-900 hover:text-blue-600 transition-colors">オピニオン</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero / Featured Article -->
+  <section class="py-8 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Main Featured -->
+        <a href="#" class="group">
+          <div class="relative overflow-hidden rounded-2xl aspect-[4/3] mb-4">
+            <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=600&fit=crop" alt="Featured" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+            <div class="absolute bottom-6 left-6 right-6">
+              <span class="inline-block bg-blue-600 text-white text-xs font-medium px-3 py-1 rounded-full mb-3">テクノロジー</span>
+              <h2 class="text-2xl md:text-3xl font-bold text-white leading-tight">
+                生成AIが変える2025年のビジネス戦略 — 先進企業の取り組みを徹底解説
+              </h2>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 text-sm text-gray-500">
+            <div class="flex items-center gap-2">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" alt="Author" class="w-8 h-8 rounded-full object-cover" />
+              <span>田中 健太</span>
+            </div>
+            <span>•</span>
+            <span>2025年1月15日</span>
+            <span>•</span>
+            <span>8分で読める</span>
+          </div>
+        </a>
+        
+        <!-- Secondary Featured -->
+        <div class="flex flex-col gap-6">
+          <a href="#" class="group flex gap-4">
+            <div class="w-32 h-24 md:w-40 md:h-28 flex-shrink-0 overflow-hidden rounded-xl">
+              <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=300&h=200&fit=crop" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="flex-1">
+              <span class="text-xs font-medium text-blue-600 mb-1 block">ビジネス</span>
+              <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 mb-2">
+                スタートアップ資金調達の新常識 — VCが今注目するポイントとは
+              </h3>
+              <p class="text-sm text-gray-500">5分で読める</p>
+            </div>
+          </a>
+          
+          <a href="#" class="group flex gap-4">
+            <div class="w-32 h-24 md:w-40 md:h-28 flex-shrink-0 overflow-hidden rounded-xl">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=300&h=200&fit=crop" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="flex-1">
+              <span class="text-xs font-medium text-blue-600 mb-1 block">カルチャー</span>
+              <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 mb-2">
+                デジタルアートの最前線 — NFTを超えた新しい表現の形
+              </h3>
+              <p class="text-sm text-gray-500">6分で読める</p>
+            </div>
+          </a>
+          
+          <a href="#" class="group flex gap-4">
+            <div class="w-32 h-24 md:w-40 md:h-28 flex-shrink-0 overflow-hidden rounded-xl">
+              <img src="https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?w=300&h=200&fit=crop" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="flex-1">
+              <span class="text-xs font-medium text-blue-600 mb-1 block">ライフスタイル</span>
+              <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 mb-2">
+                リモートワーク時代の理想的なホームオフィス設計術
+              </h3>
+              <p class="text-sm text-gray-500">4分で読める</p>
+            </div>
+          </a>
+          
+          <a href="#" class="group flex gap-4">
+            <div class="w-32 h-24 md:w-40 md:h-28 flex-shrink-0 overflow-hidden rounded-xl">
+              <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=300&h=200&fit=crop" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="flex-1">
+              <span class="text-xs font-medium text-blue-600 mb-1 block">テクノロジー</span>
+              <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 mb-2">
+                ロボティクス革命 — 2025年に実用化される最新技術
+              </h3>
+              <p class="text-sm text-gray-500">7分で読める</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="py-6 px-6 border-y border-gray-100">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap gap-3">
+        <button class="category-pill bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors">
+          すべて
+        </button>
+        <button class="category-pill bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-medium transition-colors">
+          テクノロジー
+        </button>
+        <button class="category-pill bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-medium transition-colors">
+          ビジネス
+        </button>
+        <button class="category-pill bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-medium transition-colors">
+          カルチャー
+        </button>
+        <button class="category-pill bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-medium transition-colors">
+          ライフスタイル
+        </button>
+        <button class="category-pill bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-medium transition-colors">
+          オピニオン
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Articles -->
+  <section class="py-12 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl font-bold">最新記事</h2>
+        <a href="#" class="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+          すべて見る
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+      
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Article Card 1 -->
+        <article class="article-card group">
+          <a href="#" class="block">
+            <div class="overflow-hidden rounded-xl mb-4 aspect-[16/10]">
+              <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&h=400&fit=crop" alt="" class="article-image w-full h-full object-cover transition-transform duration-500" />
+            </div>
+            <span class="text-xs font-medium text-blue-600 mb-2 block">テクノロジー</span>
+            <h3 class="article-title text-lg font-bold mb-2 transition-colors line-clamp-2">
+              量子コンピューティングの現在地 — 実用化への道のりと期待される応用分野
+            </h3>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2">
+              量子コンピュータの研究開発が加速している。IBMやGoogleなど大手テック企業の最新動向と、金融・創薬分野での活用可能性を探る。
+            </p>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+              <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>佐藤 美咲</span>
+              <span>•</span>
+              <span>1月14日</span>
+            </div>
+          </a>
+        </article>
+        
+        <!-- Article Card 2 -->
+        <article class="article-card group">
+          <a href="#" class="block">
+            <div class="overflow-hidden rounded-xl mb-4 aspect-[16/10]">
+              <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop" alt="" class="article-image w-full h-full object-cover transition-transform duration-500" />
+            </div>
+            <span class="text-xs font-medium text-blue-600 mb-2 block">ビジネス</span>
+            <h3 class="article-title text-lg font-bold mb-2 transition-colors line-clamp-2">
+              サブスクリプションビジネスの成功法則 — LTVを最大化する戦略とは
+            </h3>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2">
+              継続課金モデルで成功を収めている企業の共通点を分析。顧客維持率を高めるための具体的な施策を紹介する。
+            </p>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>山田 翔</span>
+              <span>•</span>
+              <span>1月13日</span>
+            </div>
+          </a>
+        </article>
+        
+        <!-- Article Card 3 -->
+        <article class="article-card group">
+          <a href="#" class="block">
+            <div class="overflow-hidden rounded-xl mb-4 aspect-[16/10]">
+              <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600&h=400&fit=crop" alt="" class="article-image w-full h-full object-cover transition-transform duration-500" />
+            </div>
+            <span class="text-xs font-medium text-blue-600 mb-2 block">カルチャー</span>
+            <h3 class="article-title text-lg font-bold mb-2 transition-colors line-clamp-2">
+              AI音楽生成の衝撃 — クリエイターはどう向き合うべきか
+            </h3>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2">
+              Suno、Udioなど音楽生成AIの登場で、音楽制作の現場はどう変わるのか。アーティストたちの声を交えて考察する。
+            </p>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>鈴木 花子</span>
+              <span>•</span>
+              <span>1月12日</span>
+            </div>
+          </a>
+        </article>
+        
+        <!-- Article Card 4 -->
+        <article class="article-card group">
+          <a href="#" class="block">
+            <div class="overflow-hidden rounded-xl mb-4 aspect-[16/10]">
+              <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&h=400&fit=crop" alt="" class="article-image w-full h-full object-cover transition-transform duration-500" />
+            </div>
+            <span class="text-xs font-medium text-blue-600 mb-2 block">ライフスタイル</span>
+            <h3 class="article-title text-lg font-bold mb-2 transition-colors line-clamp-2">
+              マインドフルネスとテクノロジー — デジタルデトックスの新しいアプローチ
+            </h3>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2">
+              常にオンラインの時代、心の平穏をどう保つか。最新のウェルネステックと実践的な方法論を紹介。
+            </p>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>高橋 大輔</span>
+              <span>•</span>
+              <span>1月11日</span>
+            </div>
+          </a>
+        </article>
+        
+        <!-- Article Card 5 -->
+        <article class="article-card group">
+          <a href="#" class="block">
+            <div class="overflow-hidden rounded-xl mb-4 aspect-[16/10]">
+              <img src="https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=600&h=400&fit=crop" alt="" class="article-image w-full h-full object-cover transition-transform duration-500" />
+            </div>
+            <span class="text-xs font-medium text-blue-600 mb-2 block">オピニオン</span>
+            <h3 class="article-title text-lg font-bold mb-2 transition-colors line-clamp-2">
+              AGIは本当に実現するのか — 専門家たちの見解を徹底比較
+            </h3>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2">
+              汎用人工知能（AGI）の実現時期をめぐり、研究者の間でも意見が分かれている。楽観論と懐疑論、それぞれの根拠を検証する。
+            </p>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+              <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>田中 健太</span>
+              <span>•</span>
+              <span>1月10日</span>
+            </div>
+          </a>
+        </article>
+        
+        <!-- Article Card 6 -->
+        <article class="article-card group">
+          <a href="#" class="block">
+            <div class="overflow-hidden rounded-xl mb-4 aspect-[16/10]">
+              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&h=400&fit=crop" alt="" class="article-image w-full h-full object-cover transition-transform duration-500" />
+            </div>
+            <span class="text-xs font-medium text-blue-600 mb-2 block">テクノロジー</span>
+            <h3 class="article-title text-lg font-bold mb-2 transition-colors line-clamp-2">
+              半導体戦争の行方 — 日本の復権は可能か
+            </h3>
+            <p class="text-gray-500 text-sm mb-4 line-clamp-2">
+              TSMCの熊本進出、Rapidusの挑戦。半導体産業の地政学的な動きと、日本の戦略を分析する。
+            </p>
+            <div class="flex items-center gap-3 text-sm text-gray-500">
+              <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop" alt="" class="w-6 h-6 rounded-full object-cover" />
+              <span>伊藤 誠</span>
+              <span>•</span>
+              <span>1月9日</span>
+            </div>
+          </a>
+        </article>
+      </div>
+      
+      <!-- Load More -->
+      <div class="text-center mt-12">
+        <button class="border border-gray-300 hover:border-gray-400 px-8 py-3 rounded-full text-sm font-medium transition-colors hover:bg-gray-50">
+          もっと読む
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="py-16 px-6 bg-gray-50">
+    <div class="max-w-2xl mx-auto text-center">
+      <h2 class="text-3xl font-bold mb-4">ニュースレターを購読</h2>
+      <p class="text-gray-600 mb-8">
+        毎週、編集部が厳選した最新記事をお届けします。スパムは送りません。
+      </p>
+      <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+        <input 
+          type="email" 
+          placeholder="メールアドレス" 
+          class="flex-1 px-5 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        />
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium transition-colors whitespace-nowrap">
+          購読する
+        </button>
+      </form>
+      <p class="text-xs text-gray-500 mt-4">
+        購読することで、<a href="#" class="underline">プライバシーポリシー</a>に同意したものとみなされます。
+      </p>
+    </div>
+  </section>
+
+  <!-- Popular & Trending -->
+  <section class="py-12 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-2 gap-12">
+        <!-- Popular -->
+        <div>
+          <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+            </svg>
+            人気記事
+          </h2>
+          <div class="space-y-6">
+            <a href="#" class="flex gap-4 group">
+              <span class="text-3xl font-bold text-gray-200 group-hover:text-blue-600 transition-colors">01</span>
+              <div>
+                <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-1">
+                  ChatGPTを100倍活用するプロンプト設計術
+                </h3>
+                <p class="text-sm text-gray-500">12,543 views</p>
+              </div>
+            </a>
+            <a href="#" class="flex gap-4 group">
+              <span class="text-3xl font-bold text-gray-200 group-hover:text-blue-600 transition-colors">02</span>
+              <div>
+                <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-1">
+                  2025年に伸びるプログラミング言語ランキング
+                </h3>
+                <p class="text-sm text-gray-500">10,892 views</p>
+              </div>
+            </a>
+            <a href="#" class="flex gap-4 group">
+              <span class="text-3xl font-bold text-gray-200 group-hover:text-blue-600 transition-colors">03</span>
+              <div>
+                <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-1">
+                  リモートワークで生産性を上げる7つの習慣
+                </h3>
+                <p class="text-sm text-gray-500">9,234 views</p>
+              </div>
+            </a>
+            <a href="#" class="flex gap-4 group">
+              <span class="text-3xl font-bold text-gray-200 group-hover:text-blue-600 transition-colors">04</span>
+              <div>
+                <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-1">
+                  スタートアップCEOが語る、失敗から学んだこと
+                </h3>
+                <p class="text-sm text-gray-500">8,567 views</p>
+              </div>
+            </a>
+            <a href="#" class="flex gap-4 group">
+              <span class="text-3xl font-bold text-gray-200 group-hover:text-blue-600 transition-colors">05</span>
+              <div>
+                <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition-colors mb-1">
+                  Web3の現実と幻想 — ブロックチェーンの真価を問う
+                </h3>
+                <p class="text-sm text-gray-500">7,891 views</p>
+              </div>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Trending Topics -->
+        <div>
+          <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+            トレンドトピック
+          </h2>
+          <div class="flex flex-wrap gap-3">
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#生成AI</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#ChatGPT</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#スタートアップ</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#リモートワーク</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#Web3</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#半導体</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#量子コンピュータ</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#サステナビリティ</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#DX</a>
+            <a href="#" class="bg-gray-100 hover:bg-blue-600 hover:text-white px-4 py-2 rounded-full text-sm transition-colors">#メタバース</a>
+          </div>
+          
+          <!-- Editor's Pick -->
+          <div class="mt-10 p-6 bg-blue-50 rounded-2xl">
+            <p class="text-sm font-medium text-blue-600 mb-3">編集部のおすすめ</p>
+            <h3 class="text-lg font-bold mb-3">
+              テクノロジーと人間の未来を考える — 2025年の展望
+            </h3>
+            <p class="text-gray-600 text-sm mb-4">
+              編集長が選ぶ、今年最も注目すべき10のテクノロジートレンドと、それが私たちの生活にもたらす変化を予測します。
+            </p>
+            <a href="#" class="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+              続きを読む
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-200 py-12 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid md:grid-cols-5 gap-8 mb-12">
+        <div class="md:col-span-2">
+          <a href="#" class="text-2xl font-bold tracking-tight mb-4 block">
+            SIGNAL<span class="text-blue-600">.</span>
+          </a>
+          <p class="text-gray-500 text-sm mb-6 max-w-sm">
+            テクノロジーとカルチャーの交差点から、未来を見つめるメディア。
+          </p>
+          <div class="flex gap-4">
+            <a href="#" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+              <span class="text-sm text-gray-600">𝕏</span>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+              <span class="text-sm text-gray-600">in</span>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+              <span class="text-sm text-gray-600">▶</span>
+            </a>
+            <a href="#" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+              <span class="text-sm text-gray-600">📷</span>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-medium text-gray-900 mb-4">カテゴリー</h4>
+          <ul class="space-y-3 text-sm text-gray-500">
+            <li><a href="#" class="hover:text-gray-900 transition-colors">テクノロジー</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">ビジネス</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">カルチャー</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">ライフスタイル</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-medium text-gray-900 mb-4">会社情報</h4>
+          <ul class="space-y-3 text-sm text-gray-500">
+            <li><a href="#" class="hover:text-gray-900 transition-colors">会社概要</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">採用情報</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">お問い合わせ</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">広告掲載</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-medium text-gray-900 mb-4">法的情報</h4>
+          <ul class="space-y-3 text-sm text-gray-500">
+            <li><a href="#" class="hover:text-gray-900 transition-colors">利用規約</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">プライバシーポリシー</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">特定商取引法</a></li>
+            <li><a href="#" class="hover:text-gray-900 transition-colors">Cookie設定</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-gray-200 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-gray-500 text-sm">© 2025 SIGNAL. All rights reserved.</p>
+        <p class="text-gray-400 text-sm">Made with ♡ in Tokyo</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const closeMenu = document.getElementById('closeMenu');
+    
+    menuBtn.addEventListener('click', () => mobileMenu.classList.remove('hidden'));
+    closeMenu.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    
+    // Reading progress bar
+    const progressBar = document.getElementById('progressBar');
+    
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollTop / docHeight;
+      progressBar.style.transform = `scaleX(${progress})`;
+    });
+    
+    // Category filter
+    const categoryPills = document.querySelectorAll('.category-pill');
+    
+    categoryPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        categoryPills.forEach(p => {
+          p.classList.remove('bg-blue-600', 'text-white');
+          p.classList.add('bg-gray-100', 'text-gray-700');
+        });
+        pill.classList.remove('bg-gray-100', 'text-gray-700');
+        pill.classList.add('bg-blue-600', 'text-white');
+      });
+    });
+  </script>
+</body>
+</html>
